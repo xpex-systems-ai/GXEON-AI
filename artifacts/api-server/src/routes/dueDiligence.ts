@@ -10,6 +10,11 @@ const blockers = [
   "Vercel preview for the API project did not serve the Express API route during smoke verification",
 ];
 
+router.get("/healthz", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({ status: "ok", service: "GXEON API Gateway", readiness: "BLOCKED" });
+});
+
 router.get("/health", (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
