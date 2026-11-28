@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type ApiProbe = { state: "not_checked" | "healthy" | "warning" | "failed"; status?: number; checkedAt?: string; detail?: string };
+type ApiProbe = { state: "not_checked" | "reachable" | "warning" | "failed"; status?: number; checkedAt?: string; detail?: string };
 type ApiDefinition = { id: string; name: string; domain: string; method: "GET"; path: string; console: string; purpose: string; };
 
 const apis: ApiDefinition[] = [
@@ -32,7 +32,7 @@ export default function ApiCommandCenterPage() {
   const summary = useMemo(() => {
     const values = apis.map((api) => probes[api.id] ?? emptyProbe());
     return {
-      healthy: values.filter((probe) => probe.state === "healthy").length,
+      reachable: values.filter((probe) => probe.state === "reachable").length,
       failed: values.filter((probe) => probe.state === "failed").length,
       warning: values.filter((probe) => probe.state === "warning").length,
       unchecked: values.filter((probe) => probe.state === "not_checked").length,
@@ -58,7 +58,7 @@ export default function ApiCommandCenterPage() {
         const body = await response.json().catch(() => null);
         const detail = body?.readiness ?? body?.status ?? body?.message ?? body?.code ?? (body ? "JSON response received" : "Response was not JSON");
         next[api.id] = {
-          state: response.ok ? (body ? "healthy" : "warning") : "warning",
+          state: response.ok ? (body ? "reachable" : "warning") : "warning",
           status: response.status,
           checkedAt: new Date().toISOString(),
           detail: String(detail),
@@ -77,7 +77,7 @@ export default function ApiCommandCenterPage() {
   }
 
   const badgeFor = (probe: ApiProbe) => {
-    if (probe.state === "healthy") return <Badge className="border-emerald-400/30 bg-emerald-400/10 text-emerald-200">HTTP {probe.status} · JSON</Badge>;
+    if (probe.state === "reachable") return <Badge className="border-emerald-400/30 bg-emerald-400/10 text-emerald-200">HTTP {probe.status} · JSON</Badge>;
     if (probe.state === "warning") return <Badge className="border-amber-400/30 bg-amber-400/10 text-amber-100">HTTP {probe.status ?? "?"} · Review</Badge>;
     if (probe.state === "failed") return <Badge variant="destructive">Unavailable</Badge>;
     return <Badge variant="outline">Not checked</Badge>;
@@ -113,7 +113,7 @@ export default function ApiCommandCenterPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">APIs catalogadas</p><p className="mt-2 text-3xl font-semibold tabular-nums">{apis.length}</p></CardContent></Card>
-        <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Healthy</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.healthy}</p></CardContent></Card>
+        <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Transport OK</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.reachable}</p></CardContent></Card>
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Review / Warning</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.warning}</p></CardContent></Card>
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Not checked</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.unchecked + summary.failed}</p></CardContent></Card>
       </div>
@@ -126,7 +126,7 @@ export default function ApiCommandCenterPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         {apis.map((api) => {
           const probe = probes[api.id] ?? emptyProbe();
-          const Icon = probe.state === "healthy" ? CheckCircle2 : probe.state === "failed" ? XCircle : probe.state === "warning" ? ShieldAlert : CircleHelp;
+          const Icon = probe.state === "reachable" ? CheckCircle2 : probe.state === "failed" ? XCircle : probe.state === "warning" ? ShieldAlert : CircleHelp;
           return (
             <Card key={api.id} className="border-white/10 bg-black/30">
               <CardHeader className="pb-3">
@@ -154,7 +154,7 @@ export default function ApiCommandCenterPage() {
       <Card className="border-cyan-300/20 bg-cyan-400/[0.04]">
         <CardContent className="flex items-start gap-3 p-4 text-sm">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-cyan-200"/>
-          <div><p className="font-semibold text-cyan-100">Governança e limites</p><p className="mt-1 text-muted-foreground">“Healthy” significa apenas que o endpoint respondeu com HTTP 2xx e JSON. Não comprova autenticação, persistência, segurança, scoring, pagamento ou liquidação. Esses gates permanecem independentes e exigem testes específicos.</p></div>
+          <div><p className="font-semibold text-cyan-100">Governança e limites</p><p className="mt-1 text-muted-foreground">“Transport OK” significa apenas que o endpoint respondeu com HTTP 2xx e JSON. Não comprova autenticação, persistência, segurança, scoring, pagamento ou liquidação. Esses gates permanecem independentes e exigem testes específicos.</p></div>
         </CardContent>
       </Card>
     </div>
