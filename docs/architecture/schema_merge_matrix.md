@@ -14,8 +14,8 @@
 | Settlements | Same | `settlements` | REUSE + ALTER CONTRACT | Existing settlement rows link to opportunities; missing direct mission/receipt lineage. |
 | Opportunities | Same | `opportunities` | REUSE | Existing opportunity discovery/payment state. Not a verified payment ledger. |
 | Payments | Same | No normalized payment table | VALIDATE / BLOCK | Payment ID is missing. Do not repurpose provider reference or invent a new parallel table. |
-| Idempotency | None confirmed in canonical databases | None | VALIDATE EXISTING CAPACITY | Search existing migrations/code before any new table. In-memory cache is not acceptable. |
-| API keys | Existing `cash_operator_keys` is operator-scoped | `cash_operator_keys` | REUSE ONLY FOR OPERATOR AUTH | It is not a customer API-key registry. Do not overload it with external customer credentials. |
+| Idempotency | Supabase `Gxeon.public.gxeon_tasks` | Unique `task_key` + JSONB `input` | REUSE / VALIDATE | Use a stable keyed digest as `task_key` and store request hash in `input`; verify conflict/replay semantics. Avoid a new `idempotency_keys` table unless proven necessary. |
+| API keys | Existing `cash_operator_keys` is operator-scoped | `cash_operator_keys` | VALIDATE / CUSTOMER REGISTRY MISSING | Its operator_email/FK semantics do not represent customer/plan/status. Do not overload it; a minimal customer API-key registry is still required before multi-tenant paid access. |
 | Financial ledger | Legacy repository code only; no active canonical table proven | `financial_ledger` in code/schema artifact | VALIDATE | Legacy runtime is not production-proven; no new ledger. |
 | Provider adapters | Existing API server | GitHub/Railway/Supabase read-only clients and normalizers | REUSE | Call existing snapshots; do not fork connector implementations. |
 | Due Diligence UI | Existing GXEON dashboard | `/ops/due-diligence` | REUSE | Page is already present on feature branch/PR #464. |
