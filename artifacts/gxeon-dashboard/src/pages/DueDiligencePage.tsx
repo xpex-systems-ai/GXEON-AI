@@ -30,7 +30,7 @@ const metrics = [
 
 export default function DueDiligencePage() {
   const [apiKey, setApiKey] = useState("");
-  const [apiBaseUrl, setApiBaseUrl] = useState((import.meta.env.VITE_GXEON_API_BASE_URL as string | undefined) ?? "");
+  const [apiBaseUrl, setApiBaseUrl] = useState((import.meta.env.VITE_GXEON_API_BASE_URL as string | undefined) || window.location.origin);
   const [payload, setPayload] = useState(initialPayload);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [result, setResult] = useState<ApiResult | null>(null);
