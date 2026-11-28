@@ -47,7 +47,7 @@ export default function DueDiligencePage() {
     if (!apiKey.trim()) { setError("Informe uma API Key de ambiente autorizado."); return; }
     setLoading(true);
     try {
-      const response = await fetch(`${apiBaseUrl.trim().replace(/\/$/, "")}/v1/due-diligence/analyze`, {
+      const response = await fetch(`${apiBaseUrl.trim().replace(/\/$/, "")}/api/v1/due-diligence/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}`, "Idempotency-Key": idempotencyKey },
         body: JSON.stringify(parsed),
