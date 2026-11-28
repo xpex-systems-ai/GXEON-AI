@@ -24,15 +24,9 @@ paths:
             application/json:
               schema:
                 type: object
+                required: [status]
                 properties:
-                  service: { type: string }
-                  status: { type: string, enum: [online] }
-                  readiness: { type: string, enum: [BLOCKED, READY] }
-                  mode: { type: string }
-                  scoring: { type: string }
-                  persistence: { type: string }
-                  billing: { type: string }
-                  timestamp: { type: string, format: date-time }
+                  status: { type: string, enum: [ok] }
   /api/v1/due-diligence/status:
     get:
       tags: [Due Diligence]
