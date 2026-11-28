@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: GXEON Due Diligence API
+  version: 0.1.0-preview
+  description: >
+    Preview contract for evidence-based infrastructure due diligence.
+    Execution, evidence, payment, receipt, settlement and billing are fail-closed
+    until the canonical registries and cross-system lineage are validated.
+servers: []
+tags:
+  - name: Health
+  - name: Due Diligence
+  - name: Reports
+  - name: Receipts
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health and activation readiness
+      responses:
+        "200":
+          description: API process is reachable; this does not imply product readiness.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+  /api/v1/due-diligence/status:
+    get:
+      tags: [Due Diligence]
+      summary: Read activation blockers
+      responses:
+        "200":
+          description: Current activation state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: { type: string }
+                  readiness: { type: string }
+                  mode: { type: string }
+                  scoring: { type: string }
+                  persistence: { type: string }
+                  billing: { type: string }
+                  blockers:
+                    type: array
+                    items: { type: string }
+  /api/v1/due-diligence/analyze:
+    post:
+      tags: [Due Diligence]
+      summary: Request a due diligence analysis
+      security:
+        - BearerApiKey: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 200 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_name, target_type, providers]
+              properties:
+                target_name: { type: string }
+                target_type: { type: string }
+                providers:
+                  type: array
+                  items: { type: string, enum: [github, railway, supabase] }
+                github:
+                  type: object
+                  properties:
+                    repository: { type: string }
+                railway:
+                  type: object
+                  properties:
+                    project_id: { type: string }
+                    environment_id: { type: string }
+                supabase:
+                  type: object
+                  properties:
+                    project_ref: { type: string }
+                api_url: { type: string, format: uri }
+      responses:
+        "400": { description: Invalid request or missing idempotency key }
+        "401": { description: Invalid or missing API key }
+        "503":
+          description: Fail-closed until provider authorization, durable persistence and financial lineage are ready.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, const: false }
+                  code: { type: string }
+                  message: { type: string }
+                  readiness: { type: string }
+                  blockers:
+                    type: array
+                    items: { type: string }
+  /api/v1/reports/{execution_id}:
+    get:
+      tags: [Reports]
+      summary: Retrieve a persisted due diligence report
+      security:
+        - BearerApiKey: []
+      parameters:
+        - in: path
+          name: execution_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "503": { description: Report persistence is not activated }
+  /api/v1/receipts/{receipt_id}:
+    get:
+      tags: [Receipts]
+      summary: Retrieve a verified financial receipt
+      security:
+        - BearerApiKey: []
+      parameters:
+        - in: path
+          name: receipt_id
+          required: true
+          schema: { type: string }
+      responses:
+        "503": { description: Payment-to-receipt lineage is not activated }
+components:
+  securitySchemes:
+    BearerApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: GXEON API key

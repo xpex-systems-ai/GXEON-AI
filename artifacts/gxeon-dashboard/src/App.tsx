@@ -44,6 +44,8 @@ import OperatorAssistantPage from "@/pages/OperatorAssistantPage";
 import R100DurableStatePage from "@/pages/R100DurableStatePage";
 import R100DatabaseMirrorConsolePage from "@/pages/R100DatabaseMirrorConsolePage";
 import AuditOsPage from "@/pages/AuditOsPage";
+import DueDiligencePage from "@/pages/DueDiligencePage";
+import ApiCommandCenterPage from "@/pages/ApiCommandCenterPage";
 
 const queryClient = new QueryClient();
 
@@ -93,6 +95,8 @@ function Router() {
         <DashboardLayout>
           <Switch>
             <Route path="/ops/audit-os" component={AuditOsPage} />
+            <Route path="/ops/due-diligence" component={DueDiligencePage} />
+            <Route path="/ops/api-command-center" component={ApiCommandCenterPage} />
             <Route path="/audit-os" component={AuditOsPage} />
             <Route path="/ops/r100-war-room" component={R100OperatorWarRoomPage} />
             <Route path="/ops/r100-state" component={R100DurableStatePage} />
