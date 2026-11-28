@@ -111,11 +111,12 @@ export default function ApiCommandCenterPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">APIs catalogadas</p><p className="mt-2 text-3xl font-semibold tabular-nums">{apis.length}</p></CardContent></Card>
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Transport OK</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.reachable}</p></CardContent></Card>
         <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Review / Warning</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.warning}</p></CardContent></Card>
-        <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Not checked</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.unchecked + summary.failed}</p></CardContent></Card>
+        <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Unavailable</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.failed}</p></CardContent></Card>
+        <Card className="border-white/10 bg-black/30"><CardContent className="p-4"><p className="text-xs uppercase tracking-wider text-muted-foreground">Not checked</p><p className="mt-2 text-3xl font-semibold tabular-nums">{summary.unchecked}</p></CardContent></Card>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
