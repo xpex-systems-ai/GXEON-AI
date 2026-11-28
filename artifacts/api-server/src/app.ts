@@ -37,6 +37,7 @@ app.use(express.urlencoded({ extended: true }));
 // Public product API routes are mounted at the requested root paths.
 // Existing internal GXEON routes retain their /api prefix.
 app.use("/", dueDiligenceRouter);
+app.use("/api", dueDiligenceRouter);
 app.use("/api", router);
 
 export default app;
