@@ -24,7 +24,7 @@ const apis: ApiDefinition[] = [
 const emptyProbe = (): ApiProbe => ({ state: "not_checked" });
 
 export default function ApiCommandCenterPage() {
-  const [baseUrl, setBaseUrl] = useState((import.meta.env.VITE_GXEON_API_BASE_URL as string | undefined) ?? "");
+  const [baseUrl, setBaseUrl] = useState((import.meta.env.VITE_GXEON_API_BASE_URL as string | undefined) || window.location.origin);
   const [probes, setProbes] = useState<Record<string, ApiProbe>>({});
   const [loading, setLoading] = useState(false);
   const [lastRun, setLastRun] = useState<string | null>(null);
