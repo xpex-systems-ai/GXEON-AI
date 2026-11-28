@@ -33,7 +33,7 @@ paths:
                   persistence: { type: string }
                   billing: { type: string }
                   timestamp: { type: string, format: date-time }
-  /v1/due-diligence/status:
+  /api/v1/due-diligence/status:
     get:
       tags: [Due Diligence]
       summary: Read activation blockers
@@ -54,7 +54,7 @@ paths:
                   blockers:
                     type: array
                     items: { type: string }
-  /v1/due-diligence/analyze:
+  /api/v1/due-diligence/analyze:
     post:
       tags: [Due Diligence]
       summary: Request a due diligence analysis
@@ -109,7 +109,7 @@ paths:
                   blockers:
                     type: array
                     items: { type: string }
-  /v1/reports/{execution_id}:
+  /api/v1/reports/{execution_id}:
     get:
       tags: [Reports]
       summary: Retrieve a persisted due diligence report
@@ -122,7 +122,7 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "503": { description: Report persistence is not activated }
-  /v1/receipts/{receipt_id}:
+  /api/v1/receipts/{receipt_id}:
     get:
       tags: [Receipts]
       summary: Retrieve a verified financial receipt
