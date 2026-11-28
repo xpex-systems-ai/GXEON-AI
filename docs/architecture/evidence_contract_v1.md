@@ -71,6 +71,8 @@ Do not issue synthetic IDs such as `exe_...`, `ev_...`, or `rcp_...` as if they 
 
 ## 5. Minimum persistence sequence
 
+**Idempotency reuse:** `gxeon_tasks.task_key` is already unique. The preferred no-new-table design is to derive a stable task key from the customer API-key identity plus the caller's Idempotency-Key (store only a keyed digest), and store a canonical request hash in `gxeon_tasks.input`. Same key + same request hash returns the same task; same key + different request hash returns HTTP 409. Validate this behavior against the actual DB before activation. Do not add `idempotency_keys` unless this reuse path is proven insufficient.
+
 1. Create one `gxeon_tasks` row for the analysis request; its UUID becomes `execution_id`.
 2. Collect read-only provider evidence and compute findings only from observed facts.
 3. Persist one or more `gxeon_execution_evidence` rows with `task_id = execution_id`, canonical source URI, payload, and SHA-256 of the exact canonical payload bytes. Mark `verified=true` only after hash and source validation.
